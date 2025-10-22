@@ -1,11 +1,15 @@
 import { Meteor } from 'meteor/meteor';
 import { TasksCollection } from '/imports/api/TasksCollection';
 
-const insertTask = (taskText: string) => TasksCollection.insert({ text: taskText });
+const insertTask = async (taskText: string) => {
+  await TasksCollection.insertAsync({ text: taskText });
+};
 
-Meteor.startup(() => {
-  if (TasksCollection.find().count() === 0) {
-    [
+Meteor.startup(async () => {
+  const count = await TasksCollection.find().countAsync();
+
+  if (count === 0) {
+    const tasks = [
       'First Task',
       'Second Task',
       'Third Task',
@@ -13,6 +17,12 @@ Meteor.startup(() => {
       'Fifth Task',
       'Sixth Task',
       'Seventh Task'
-    ].forEach(insertTask)
+    ];
+
+    for (const task of tasks) {
+      await insertTask(task);
+    }
+
+    console.log('✅ Default tasks inserted');
   }
 });
