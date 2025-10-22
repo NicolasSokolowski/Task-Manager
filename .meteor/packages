@@ -24,3 +24,4 @@ zodern:types            # Pull in type declarations from other Meteor packages
 dev-error-overlay
 autopublish
 insecure
+accounts-password
