@@ -19,7 +19,9 @@ const deleteTask = async (task: TaskType) => {
 export const App = () => {
   const [hideCompleted, setHideCompleted] = useState(false);
 
-  const tasks = useTracker(() => TasksCollection.find({}, { sort: { createdAt: -1 } }).fetch());
+  const hideCompletedFilter = { isChecked: { $ne: true } };
+
+  const tasks = useTracker(() => TasksCollection.find(hideCompleted ? hideCompletedFilter : {}, { sort: { createdAt: -1 } }).fetch());
 
   return (
     <div className="app">
