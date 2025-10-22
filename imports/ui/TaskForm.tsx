@@ -4,12 +4,12 @@ import { TasksCollection } from '/imports/api/TasksCollection';
 export const TaskForm = () => {
   const [text, setText] = useState("");
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (!text) return;
 
-    TasksCollection.insertAsync({
+    await TasksCollection.insertAsync({
       text: text.trim(),
       createdAt: new Date()
     });
