@@ -1,8 +1,15 @@
 import React from 'react';
 import { useTracker } from 'meteor/react-meteor-data';
 import { Task } from './Task';
-import { TasksCollection } from '/imports/api/TasksCollection';
+import { TasksCollection, TaskType } from '/imports/api/TasksCollection';
 import { TaskForm } from './TaskForm';
+
+const toggleChecked = async (task: TaskType) => {
+  if (!task._id) return;
+  await TasksCollection.updateAsync(task._id, {
+    $set: { isChecked: !task.isChecked }
+  });
+};
 
 export const App = () => {
   const tasks = useTracker(() => TasksCollection.find({}, { sort: { createdAt: -1 } }).fetch());
@@ -14,7 +21,7 @@ export const App = () => {
       <TaskForm/>
 
       <ul>
-        { tasks.map(task => <Task key={ task._id } task={ task }/>) }
+        { tasks.map(task => <Task key={ task._id } task={ task } onCheckboxClick={toggleChecked} />) }
       </ul>
     </div>
   );
