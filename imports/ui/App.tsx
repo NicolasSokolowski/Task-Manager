@@ -11,6 +11,11 @@ const toggleChecked = async (task: TaskType) => {
   });
 };
 
+const deleteTask = async (task: TaskType) => {
+  if (!task._id) return;
+  await TasksCollection.removeAsync(task._id);
+};
+
 export const App = () => {
   const tasks = useTracker(() => TasksCollection.find({}, { sort: { createdAt: -1 } }).fetch());
 
@@ -21,7 +26,7 @@ export const App = () => {
       <TaskForm/>
 
       <ul>
-        { tasks.map(task => <Task key={ task._id } task={ task } onCheckboxClick={toggleChecked} />) }
+        { tasks.map(task => <Task key={ task._id } task={ task } onCheckboxClick={toggleChecked} onDeleteClick={deleteTask} />) }
       </ul>
     </div>
   );

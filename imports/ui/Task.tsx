@@ -4,9 +4,10 @@ import { TaskType } from '../api/TasksCollection';
 interface TaskProps {
   task: TaskType;
   onCheckboxClick: (task: TaskType) => void;
+  onDeleteClick: (task: TaskType) => void;
 }
 
-export const Task = ({ task, onCheckboxClick }: TaskProps) => {
+export const Task = ({ task, onCheckboxClick, onDeleteClick }: TaskProps) => {
   return (
     <li>
       <input
@@ -16,6 +17,7 @@ export const Task = ({ task, onCheckboxClick }: TaskProps) => {
         readOnly
       />
       <span>{task.text}</span>
+      <button onClick={ () => onDeleteClick(task) }>&times;</button>
     </li>
   );
 };
