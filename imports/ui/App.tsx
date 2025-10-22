@@ -1,22 +1,20 @@
-import React, { useState } from 'react';
-import { useTracker } from 'meteor/react-meteor-data';
+import React, { Fragment, useState } from 'react';
+import { useSubscribe, useTracker } from 'meteor/react-meteor-data';
 import { Task } from './Task';
 import { TasksCollection, TaskType } from '/imports/api/TasksCollection';
 import { TaskForm } from './TaskForm';
+import { LoginForm } from './LoginForm';
+import { Meteor } from 'meteor/meteor';
 
-const toggleChecked = async (task: TaskType) => {
-  if (!task._id) return;
-  await TasksCollection.updateAsync(task._id, {
-    $set: { isChecked: !task.isChecked }
-  });
-};
-
-const deleteTask = async (task: TaskType) => {
-  if (!task._id) return;
-  await TasksCollection.removeAsync(task._id);
-};
 
 export const App = () => {
+  const handleToggleChecked = (task: TaskType) =>
+    Meteor.callAsync("tasks.toggleChecked", task);
+
+  const handleDelete = (task: TaskType) =>
+    Meteor.callAsync("tasks.delete", task._id);
+
+  const isLoading = useSubscribe("tasks");
   const [hideCompleted, setHideCompleted] = useState(false);
 
   const hideCompletedFilter = { isChecked: { $ne: true } };
@@ -30,6 +28,12 @@ export const App = () => {
   const pendingTasksTitle = `${
     pendingTasksCount ? ` (${pendingTasksCount})` : ''
   }`;
+
+  const user = useTracker(() => Meteor.user());
+
+  if (isLoading()) {
+    return <div>Loading...</div>;
+  }
 
 
   return (
@@ -46,23 +50,30 @@ export const App = () => {
       </header>
 
       <div className="main">
-        <TaskForm />
-          <div className="filter">
-            <button onClick={() => setHideCompleted(!hideCompleted)}>
-              {hideCompleted ? 'Show All' : 'Hide Completed'}
-            </button>
-          </div>
+        {user ? (
+          <Fragment>
+            <TaskForm />
 
-        <ul className="tasks">
-          {tasks.map(task => (
-            <Task
-              key={task._id}
-              task={task}
-              onCheckboxClick={toggleChecked}
-              onDeleteClick={deleteTask}
-            />
-          ))}
-        </ul>
+            <div className="filter">
+              <button onClick={() => setHideCompleted(!hideCompleted)}>
+                {hideCompleted ? 'Show All' : 'Hide Completed'}
+              </button>
+            </div>
+
+            <ul className="tasks">
+              {tasks.map(task => (
+                <Task
+                  key={task._id}
+                  task={task}
+                  onCheckboxClick={handleToggleChecked}
+                  onDeleteClick={handleDelete}
+                />
+              ))}
+            </ul>
+          </Fragment>
+        ) : (
+          <LoginForm />
+        )}
       </div>
     </div>
   );

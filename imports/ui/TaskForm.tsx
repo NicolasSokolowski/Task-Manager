@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { TasksCollection } from '/imports/api/TasksCollection';
+import { Meteor } from 'meteor/meteor';
 
 export const TaskForm = () => {
   const [text, setText] = useState("");
@@ -9,9 +9,9 @@ export const TaskForm = () => {
 
     if (!text) return;
 
-    await TasksCollection.insertAsync({
+    await Meteor.callAsync("tasks.insert", {
       text: text.trim(),
-      createdAt: new Date()
+      createdAt: new Date(),
     });
 
     setText("");

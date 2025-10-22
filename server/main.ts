@@ -1,6 +1,8 @@
 import { Meteor } from 'meteor/meteor';
 import { Accounts } from 'meteor/accounts-base';
 import { TasksCollection } from '/imports/api/TasksCollection';
+import "../imports/api/TasksPublications";
+import "../imports/api/tasksMethods"; 
 
 const insertTask = async (taskText: string) => {
   await TasksCollection.insertAsync({ text: taskText });
