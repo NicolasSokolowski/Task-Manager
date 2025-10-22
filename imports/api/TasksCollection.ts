@@ -3,6 +3,7 @@ import { Mongo } from 'meteor/mongo';
 export interface TaskType {
   _id?: string;
   text: string;
+  createdAt?: Date;
 }
 
 export const TasksCollection = new Mongo.Collection<TaskType>('tasks');
