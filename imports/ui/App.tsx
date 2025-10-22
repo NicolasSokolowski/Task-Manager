@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTracker } from 'meteor/react-meteor-data';
 import { Task } from './Task';
 import { TasksCollection, TaskType } from '/imports/api/TasksCollection';
@@ -17,6 +17,8 @@ const deleteTask = async (task: TaskType) => {
 };
 
 export const App = () => {
+  const [hideCompleted, setHideCompleted] = useState(false);
+
   const tasks = useTracker(() => TasksCollection.find({}, { sort: { createdAt: -1 } }).fetch());
 
   return (
@@ -31,6 +33,11 @@ export const App = () => {
 
       <div className="main">
         <TaskForm />
+          <div className="filter">
+            <button onClick={() => setHideCompleted(!hideCompleted)}>
+              {hideCompleted ? 'Show All' : 'Hide Completed'}
+            </button>
+          </div>
 
         <ul className="tasks">
           {tasks.map(task => (
