@@ -9,17 +9,10 @@ import { Meteor } from 'meteor/meteor';
 
 export const App = () => {
   const user = useTracker(() => Meteor.user());
-
-  const handleToggleChecked = (task: TaskType) =>
-    Meteor.callAsync("tasks.toggleChecked", task);
-
-  const handleDelete = (task: TaskType) =>
-    Meteor.callAsync("tasks.delete", { _id: task._id });
-
   const isLoading = useSubscribe("tasks");
   const [hideCompleted, setHideCompleted] = useState(false);
-
   const hideCompletedFilter = { isChecked: { $ne: true } };
+  const logout = () => Meteor.logout();
 
   const tasks = useTracker(() => {
     if (!user) {
@@ -45,10 +38,15 @@ export const App = () => {
     pendingTasksCount ? ` (${pendingTasksCount})` : ''
   }`;
 
+  const handleToggleChecked = (task: TaskType) =>
+    Meteor.callAsync("tasks.toggleChecked", task);
+
+  const handleDelete = (task: TaskType) =>
+    Meteor.callAsync("tasks.delete", { _id: task._id });
+
   if (isLoading()) {
     return <div>Loading...</div>;
   }
-
 
   return (
     <div className="app">
@@ -66,6 +64,9 @@ export const App = () => {
       <div className="main">
         {user ? (
           <Fragment>
+            <div className="user" onClick={logout}>
+              {user.username} 🚪
+            </div>
             <TaskForm />
 
             <div className="filter">
