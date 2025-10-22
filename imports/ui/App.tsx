@@ -8,28 +8,42 @@ import { Meteor } from 'meteor/meteor';
 
 
 export const App = () => {
+  const user = useTracker(() => Meteor.user());
+
   const handleToggleChecked = (task: TaskType) =>
     Meteor.callAsync("tasks.toggleChecked", task);
 
   const handleDelete = (task: TaskType) =>
-    Meteor.callAsync("tasks.delete", task._id);
+    Meteor.callAsync("tasks.delete", { _id: task._id });
 
   const isLoading = useSubscribe("tasks");
   const [hideCompleted, setHideCompleted] = useState(false);
 
   const hideCompletedFilter = { isChecked: { $ne: true } };
 
-  const tasks = useTracker(() => TasksCollection.find(hideCompleted ? hideCompletedFilter : {}, { sort: { createdAt: -1 } }).fetch());
+  const tasks = useTracker(() => {
+    if (!user) {
+      return [];
+    }
 
-  const pendingTasksCount = useTracker(() =>
+    return TasksCollection.find(
+      hideCompleted ? hideCompletedFilter : {},
+      {
+        sort: { createdAt: -1 },
+      }
+    ).fetch();
+  });
+
+  const pendingTasksCount = useTracker(() => {
+    if (!user) {
+        return 0;
+      }
     TasksCollection.find(hideCompletedFilter).count()
-  );
+  });
 
   const pendingTasksTitle = `${
     pendingTasksCount ? ` (${pendingTasksCount})` : ''
   }`;
-
-  const user = useTracker(() => Meteor.user());
 
   if (isLoading()) {
     return <div>Loading...</div>;
